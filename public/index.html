@@ -439,6 +439,30 @@
       align-items: center;
       justify-content: center;
     }
+    /* The DGV Crossover banner in the title box's place: a button to the
+       Crossover CTV leaderboards. Same box (matchTitleBoxSize still sizes it
+       to the hole photo below), the picture filling it edge to edge. */
+    .side-title-box.side-crossover-link {
+      padding: 0;
+      border: 3px solid #debc3e;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .side-title-box.side-crossover-link:hover,
+    .side-title-box.side-crossover-link:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 0 14px rgba(222,188,62,0.6), 0 6px 18px rgba(0,0,0,0.45);
+      filter: brightness(1.08);
+      outline: none;
+    }
+    .side-crossover-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
     .side-title-svg {
       /* Legacy selector kept for compatibility; unused by current markup */
       display: none;
@@ -4027,19 +4051,16 @@ function sideImgFallback(img) {
 // (showSidePanelsPlaceholder) render the exact same title box — the
 // title reflects whatever label is currently showing (Today's vs
 // Yesterday's), not which layout is actually behind it.
+// The title box is now the DGV Crossover banner: a button that opens the
+// Crossover Challenge the Valley leaderboards (one board per CTV course).
+// (a page of this same site: crossover/index.html, the banner next to this file)
+const CROSSOVER_LEADERBOARDS_URL = 'crossover/';
 function sideTitleBoxHtml() {
-  const fullTitle = document.querySelector('#scorecardSection .layout-section-label')
-    ? document.querySelector('#scorecardSection .layout-section-label').textContent
-    : "Today's Layout";
-  // Split "Today's Layout" / "Yesterday's Layout" into two lines
-  const parts = fullTitle.toUpperCase().split(' ');
-  const line1 = parts[0] || "TODAY'S";
-  const line2 = parts[1] || 'LAYOUT';
-
   return `
-    <div class="side-title-box">
-      <div class="side-title-text"><span style="display:block;margin-bottom:14px;">${line1}</span><span style="display:block;">${line2}</span></div>
-    </div>`;
+    <a class="side-title-box side-crossover-link" href="${CROSSOVER_LEADERBOARDS_URL}"
+       title="DGV Crossover: Challenge the Valley leaderboards">
+      <img class="side-crossover-img" src="dgv-crossover-banner.webp" alt="DGV Crossover leaderboards"/>
+    </a>`;
 }
 
 function startSidePanels(layout) {
