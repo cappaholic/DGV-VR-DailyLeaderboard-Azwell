@@ -46,7 +46,7 @@
   .logo { display: block; width: min(560px, 92vw); height: auto; margin: 4px auto 0; overflow: visible; }
   .logo text { paint-order: stroke fill; stroke-linejoin: round; }
 
-  .subtitle { text-align: center; font-size: clamp(20px, 3.6vw, 30px); letter-spacing: 2px; margin: 4px 0 18px; font-style: italic; }
+  .subtitle { text-align: center; font-size: clamp(20px, 3.6vw, 30px); letter-spacing: 2px; margin: 4px 0 0; font-style: italic; }
 
   /* ---- the menu box ---- */
   .panel {
@@ -101,7 +101,9 @@
     background: linear-gradient(180deg, var(--green-hi), var(--green-lo)); text-shadow: 0 2px 0 rgba(10,40,20,0.8); }
   .refresh:hover { filter: brightness(1.08); }
   footer { text-align: center; font-size: 14px; margin-top: 18px; opacity: 0.9; line-height: 2; }
-  footer a.back { color: var(--yellow); }
+  .backline { text-align: center; margin: 22px 0 8px; }   /* (closer to the box than to the heading: the creator) */
+  a.back { color: var(--yellow); font-size: 14px; letter-spacing: 0.5px; }
+  a.back:hover { color: #fff; }
   @media (max-width: 520px) {
     td, th { font-size: 15px; padding: 7px 4px; }
     col.pos { width: 3em; } col.score { width: 3.8em; } col.par { width: 4.2em; }
@@ -139,6 +141,8 @@
     </g>
   </svg>
   <div class="subtitle outlined">Challenge the Valley Leaderboards</div>
+  <!-- (the creator 2026-12-08: back to the daily page without scrolling, between the heading and the box) -->
+  <div class="backline"><a class="back outlined" href="./">Back to the Daily Challenge leaderboard</a></div>
 
   <div class="panel">
     <div class="pickers">
@@ -166,8 +170,7 @@
       <button class="refresh" id="refresh" type="button">Refresh</button>
     </section>
   </div>
-  <footer class="outlined">Solo Challenge the Valley rounds only. Best score per player.<br>
-    <a class="back" href="./">Back to the Daily Challenge leaderboard</a></footer>
+  <footer class="outlined">Solo Challenge the Valley rounds only. Best score per player.</footer>
 </div>
 
 <script>
