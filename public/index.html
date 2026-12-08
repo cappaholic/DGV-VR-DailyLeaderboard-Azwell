@@ -443,6 +443,9 @@
        Crossover CTV leaderboards. Same box (matchTitleBoxSize still sizes it
        to the hole photo below), the picture filling it edge to edge. */
     .side-title-box.side-crossover-link {
+      /* the side panels ignore the mouse (pointer-events: none); this box
+         is the one part of them that must take clicks */
+      pointer-events: auto;
       padding: 0;
       border: 3px solid #debc3e;
       overflow: hidden;
@@ -4053,8 +4056,8 @@ function sideImgFallback(img) {
 // Yesterday's), not which layout is actually behind it.
 // The title box is now the DGV Crossover banner: a button that opens the
 // Crossover Challenge the Valley leaderboards (one board per CTV course).
-// (a page of this same site: crossover/index.html, the banner next to this file)
-const CROSSOVER_LEADERBOARDS_URL = 'crossover/';
+// (a page of this same site: crossover.html and the banner, both next to this file)
+const CROSSOVER_LEADERBOARDS_URL = 'crossover.html';
 function sideTitleBoxHtml() {
   return `
     <a class="side-title-box side-crossover-link" href="${CROSSOVER_LEADERBOARDS_URL}"

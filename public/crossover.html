@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DGV Crossover - CTV Leaderboards</title>
+<!-- the game's own lettering: Knewave (the logo's "Disc Golf"), Bangers (the logo's "VALLEY"), Galindo (the menus) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Galindo&family=Knewave&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --panel: rgba(120, 170, 172, 0.55);
+    --panel-rim: rgba(210, 235, 235, 0.55);
+    --inner: rgba(70, 150, 160, 0.55);
+    --green: #3f8a55;
+    --green-hi: #5aab6c;
+    --green-lo: #2c6a40;
+    --yellow: #ffeb99;
+    --ink: #10303a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: 'Galindo', 'Trebuchet MS', sans-serif;
+    color: #fff;
+    background: #5e9a6a;
+    min-height: 100vh;
+  }
+  body::before {   /* the banner art's sky, mountains and pines (its top-right corner, no lettering), softened */
+    content: ""; position: fixed; inset: -12px; z-index: -1;
+    background: url('dgv-crossover-banner.webp') right top / max(540vw, 545vh) auto no-repeat;   /* (only its top 40%: the disc sits below that) */
+    filter: blur(3px);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(20, 60, 80, 0.05), rgba(20, 50, 60, 0.3));
+  }
+  .outlined {   /* the menus' white lettering with its dark rim */
+    text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink),
+                 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 4px 6px rgba(0,0,0,0.35);
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  /* ---- the logo ---- */
+  .logo { display: block; width: min(560px, 92vw); height: auto; margin: 4px auto 0; overflow: visible; }
+  .logo text { paint-order: stroke fill; stroke-linejoin: round; }
+
+  .subtitle { text-align: center; font-size: clamp(20px, 3.6vw, 30px); letter-spacing: 2px; margin: 4px 0 18px; font-style: italic; }
+
+  /* ---- the menu box ---- */
+  .panel {
+    background: var(--panel);
+    border: 3px solid var(--panel-rim);
+    border-radius: 34px;
+    box-shadow: inset 0 0 0 6px rgba(255,255,255,0.08), 0 10px 30px rgba(0,0,0,0.25);
+    padding: 22px clamp(12px, 3vw, 30px) 28px;
+    backdrop-filter: blur(3px);
+  }
+  .pickers { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+  .picker { position: relative; flex: 1 1 300px; max-width: 400px; }
+  .picker[hidden] { display: none; }
+  .picker::after {   /* the drop-down arrow */
+    content: ""; position: absolute; right: 18px; top: 50%; margin-top: -4px; pointer-events: none;
+    border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid #fff;
+    filter: drop-shadow(0 1px 0 var(--ink));
+  }
+  select {   /* the game's green button */
+    width: 100%; appearance: none; -webkit-appearance: none; cursor: pointer;
+    font: inherit; font-size: 19px; color: #fff; letter-spacing: 0.3px;
+    padding: 11px 42px 11px 16px;
+    border-radius: 14px; border: 3px solid var(--green-lo);
+    background: linear-gradient(180deg, var(--green-hi) 0%, var(--green) 55%, var(--green-lo) 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 4px 0 rgba(20, 60, 35, 0.6);
+    text-shadow: 0 2px 0 rgba(10, 40, 20, 0.8);
+  }
+  select:hover { filter: brightness(1.08); }
+  select:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  select option { color: #10303a; background: #e8f4f4; text-shadow: none; }
+
+  /* ---- the board ---- */
+  .board { margin-top: 22px; }
+  .board[hidden] { display: none; }
+  .board h2 { text-align: center; font-size: clamp(20px, 3.4vw, 28px); margin: 0 0 12px; font-weight: normal; }
+  .count { text-align: center; color: var(--yellow); font-size: 16px; margin: -4px 0 12px; }
+  .list { background: var(--inner); border: 3px solid rgba(255,255,255,0.3); border-radius: 22px; padding: 10px 12px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 8px 6px; font-weight: normal; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  th { color: var(--yellow); font-size: 18px; }
+  td { font-size: 18px; }
+  th.name, td.name { text-align: left; padding-left: 12px; }
+  col.pos { width: 4.2em; } col.score { width: 5em; } col.par { width: 5.4em; }
+  tbody tr:nth-child(odd) td { background: rgba(255,255,255,0.08); }
+  tbody tr td:first-child { border-radius: 10px 0 0 10px; }
+  tbody tr td:last-child { border-radius: 0 10px 10px 0; }
+  .under { color: #b8ffb0; } .over { color: #ffd0c4; }
+  .status { text-align: center; padding: 20px 8px; font-size: 18px; }
+  .hint { text-align: center; font-size: 18px; margin: 22px 0 4px; }
+  .refresh { display: block; margin: 16px auto 0; font: inherit; font-size: 17px; color: #fff; cursor: pointer;
+    padding: 7px 22px; border-radius: 12px; border: 3px solid var(--green-lo);
+    background: linear-gradient(180deg, var(--green-hi), var(--green-lo)); text-shadow: 0 2px 0 rgba(10,40,20,0.8); }
+  .refresh:hover { filter: brightness(1.08); }
+  footer { text-align: center; font-size: 14px; margin-top: 18px; opacity: 0.9; line-height: 2; }
+  footer a.back { color: var(--yellow); }
+  @media (max-width: 520px) {
+    td, th { font-size: 15px; padding: 7px 4px; }
+    col.pos { width: 3em; } col.score { width: 3.8em; } col.par { width: 4.2em; }
+    select { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- DGV Crossover logo, drawn like the Disc Golf Valley VR logo: the blue brush line, then the yellow line under it -->
+  <svg class="logo" viewBox="0 0 560 250" role="img" aria-label="DGV Crossover">
+    <defs>
+      <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e6fbff"/><stop offset="0.45" stop-color="#9fe0f4"/><stop offset="1" stop-color="#4fb3d9"/>
+      </linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffbe6"/><stop offset="0.5" stop-color="#fbe58a"/><stop offset="1" stop-color="#e2ac2c"/>
+      </linearGradient>
+      <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+        <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.35"/>
+      </filter>
+    </defs>
+    <g filter="url(#shadow)">
+      <!-- outer dark rim, white rim, then the fill -->
+      <text x="280" y="128" text-anchor="middle" font-family="Knewave, cursive" font-size="138" transform="rotate(-4 280 100)"
+            fill="none" stroke="#0e2432" stroke-width="22">DGV</text>
+      <text x="280" y="128" text-anchor="middle" font-family="Knewave, cursive" font-size="138" transform="rotate(-4 280 100)"
+            fill="url(#blue)" stroke="#ffffff" stroke-width="7">DGV</text>
+      <g transform="translate(286 222) skewX(-8)">
+        <text x="0" y="0" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="92" letter-spacing="3"
+              fill="none" stroke="#0e2432" stroke-width="18">CROSSOVER</text>
+        <text x="0" y="0" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="92" letter-spacing="3"
+              fill="url(#gold)" stroke="#ffffff" stroke-width="4">CROSSOVER</text>
+      </g>
+    </g>
+  </svg>
+  <div class="subtitle outlined">Challenge the Valley Leaderboards</div>
+
+  <div class="panel">
+    <div class="pickers">
+      <label class="picker">
+        <select id="course" aria-label="Select course"><option value="">Select course</option></select>
+      </label>
+      <label class="picker" id="layoutPicker" hidden>
+        <select id="layout" aria-label="Select layout"><option value="">Select layout</option></select>
+      </label>
+    </div>
+
+    <p class="hint outlined" id="hint">Pick a course to see its leaderboard.</p>
+
+    <section class="board" id="board" hidden>
+      <h2 class="outlined" id="boardTitle"></h2>
+      <div class="count" id="count"></div>
+      <div class="list">
+        <table>
+          <colgroup><col class="pos"><col><col class="score"><col class="par"></colgroup>
+          <thead><tr><th class="outlined">Pos.</th><th class="name outlined">Player</th><th class="outlined">Score</th><th class="outlined">Vs Par</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="status outlined" id="status" hidden></div>
+      </div>
+      <button class="refresh" id="refresh" type="button">Refresh</button>
+    </section>
+  </div>
+  <footer class="outlined">Solo Challenge the Valley rounds only. Best score per player.<br>
+    <a class="back" href="./">Back to the Daily Challenge leaderboard</a></footer>
+</div>
+
+<script>
+// The Challenge the Valley list, in the game's order (Desktop.ChallengeCourses, the log's "challenge order").
+// Each board is <course id>:vx1. A course with several layouts lists them as in the game's layout menu (the
+// desktop's order); the layout the game plays by default keeps the course's own id.
+const VERSION = "vx1";
+// The scores live on the leaderboard Worker (the game posts them there); this page, on the daily-challenge site,
+// only reads them. (Opened from this PC for testing, it reads a local copy of the Worker: `wrangler dev` on 8799.)
+const LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const API = LOCAL ? "http://localhost:8799" : "https://ctv-leaderboard.dgvcrossover.workers.dev";
+const CL = ["FPO Layout 2024", "MPO Layout 2024", "MPO Layout 2022"];
+const MH = ["Gold Layout 2024", "Red Layout 2023", "Diamond Layout 2023", "Gold Layout 2023"];
+const lay = (names, ids) => names.map((n, i) => ({ name: n, id: ids[i] }));
+const COURSES = [
+  ["Sunshine Glade", 7000], ["Blueberry Thicket", 7001], ["Oak Hill", 7002], ["Lakeside", 7003],
+  ["Windswept Fields", 7004], ["Harrowing Woods", 7005], ["Harrowing Woods (Holiday)", 7505],
+  ["The Crows Nest", 7006], ["The Crows Nest (Holiday)", 7506], ["Grizzly Gulch", 7007], ["Owlwood", 7009],
+  ["Kaho Park", 7008], ["Coyote Canyon", 7010], ["Kaho Backwoods", 7011], ["Kaho Backwoods (Holiday)", 7511],
+  ["Frozen Valley", 7012], ["Frozen Valley (Holiday)", 7512], ["Downtown", 7013], ["Downtown (Holiday)", 7513],
+  ["Lost Island", 7017],
+  ["Champions Landing Front 9", 7014, lay(CL, [8142, 7014, 8140])],
+  ["Champions Landing Back 9", 7016, lay(CL, [8162, 7016, 8160])],
+  ["Champions Landing (18 holes)", 7015, lay(CL, [8152, 7015, 8150])],
+  ['Nokia "The Beast" Front 9', 7019], ['Nokia "The Beast" Back 9', 7021], ["Nokia DiscGolfPark (18 holes)", 7020],
+  ["Maple Hill Front 9", 7027, lay(MH, [7027, 8272, 8271, 8270])],
+  ["Maple Hill Back 9", 7029, lay(MH, [7029, 8292, 8291, 8290])],
+  ["Maple Hill (18 holes)", 7028, lay(MH, [7028, 8282, 8281, 8280])],
+  ["Highlander's Ridge", 7024], ["Foxtail Meadows", 7030], ["Pioneer Bay", 7018], ["Ikigai Springs", 7022],
+  ["Ikigai Enso", 7025], ["Northern Lights", 7023], ["Northern Lights (Holiday)", 7523],
+  ["Northern Breeze", 7026], ["Northern Breeze (Holiday)", 7526], ["Coyote Outpost", 7037],
+  ["Lost Caverns", 7038], ["Skytown", 7039], ["Kalevala Legends", 7031], ["SmoothieLand", 7032],
+  ["Space Voyage", 7035], ["Paper Trail", 7036], ["The Valley Below", 7033],
+].map(([name, id, layouts]) => ({ name, id, layouts }));
+
+const $ = id => document.getElementById(id);
+const courseSel = $("course"), layoutSel = $("layout"), layoutPicker = $("layoutPicker");
+const PLACES = 10;   // like the game: an empty board still shows places 1-10
+let shown = null, req = 0;
+
+COURSES.forEach((c, i) => courseSel.add(new Option(c.name, i)));
+
+function toPar(score, par) { const d = score - par; return d === 0 ? "E" : d > 0 ? "+" + d : String(d); }
+
+function cell(text, cls) { const td = document.createElement("td"); td.textContent = text; td.className = "outlined" + (cls ? " " + cls : ""); return td; }
+
+function render(rows) {
+  const body = $("rows"); body.replaceChildren();
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    const d = r.score - r.par;
+    tr.append(cell(r.rank), cell(r.name, "name"), cell(r.score), cell(toPar(r.score, r.par), d < 0 ? "under" : d > 0 ? "over" : ""));
+    body.append(tr);
+  }
+  for (let k = rows.length + 1; k <= PLACES; k++) {
+    const tr = document.createElement("tr");
+    tr.append(cell(k), cell("", "name"), cell(""), cell(""));
+    body.append(tr);
+  }
+}
+
+async function load(id, title) {
+  shown = { id, title };
+  const mine = ++req;
+  $("hint").hidden = true; $("board").hidden = false;
+  $("boardTitle").textContent = title + " Leaderboard";
+  $("count").textContent = "";
+  $("status").hidden = true;
+  $("rows").replaceChildren();
+  $("status").textContent = "Loading..."; $("status").hidden = false;
+  try {
+    const r = await fetch(API + "/board?course=" + id + "&version=" + VERSION + "&top=1000", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const b = await r.json();
+    if (mine !== req) return;   // another course was picked meanwhile
+    $("status").hidden = true;
+    render(b.rows || []);
+    $("count").textContent = b.players === 1 ? "1 player" : (b.players || 0) + " players";
+  } catch (e) {
+    if (mine !== req) return;
+    render([]);
+    $("status").textContent = "Couldn't reach the leaderboard. Please try again."; $("status").hidden = false;
+  }
+}
+
+function clearBoard() { shown = null; req++; $("board").hidden = true; $("hint").hidden = false; }
+
+function pickCourse(fromHash) {
+  const c = COURSES[courseSel.value];
+  layoutSel.length = 1;
+  if (!c) { layoutPicker.hidden = true; clearBoard(); setHash(""); return; }
+  if (c.layouts) {
+    c.layouts.forEach((l, i) => layoutSel.add(new Option(l.name, i)));
+    layoutPicker.hidden = false;
+    $("hint").textContent = "Now pick a layout.";
+    clearBoard();
+    if (!fromHash) setHash("");
+    return;
+  }
+  layoutPicker.hidden = true;
+  setHash(String(c.id));
+  load(c.id, c.name);
+}
+
+function pickLayout() {
+  const c = COURSES[courseSel.value], l = c && c.layouts ? c.layouts[layoutSel.value] : null;
+  if (!l) { clearBoard(); setHash(""); return; }
+  setHash(String(l.id));
+  load(l.id, c.name + " (" + l.name + ")");   // as the game's heading: "Maple Hill Front 9 (Red Layout 2023) Leaderboard"
+}
+
+// a board can be linked to: #7005, #8272 ...
+function setHash(h) { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); }
+function fromHash() {
+  const id = Number(location.hash.slice(1)); if (!id) return;
+  for (let i = 0; i < COURSES.length; i++) {
+    const c = COURSES[i];
+    if (c.layouts) {
+      const li = c.layouts.findIndex(l => l.id === id);
+      if (li >= 0) {
+        courseSel.value = i; pickCourse(true); layoutSel.value = li; pickLayout(); return;
+      }
+    } else if (c.id === id) { courseSel.value = i; pickCourse(true); return; }
+  }
+}
+
+courseSel.addEventListener("change", () => pickCourse(false));
+layoutSel.addEventListener("change", pickLayout);
+$("refresh").addEventListener("click", () => { if (shown) load(shown.id, shown.title); });
+fromHash();
+</script>
+</body>
+</html>
