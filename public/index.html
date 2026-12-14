@@ -1197,6 +1197,11 @@
   @media (min-width: 1200px) {
     .crossover-mobile-wrap { display: none; }
   }
+  /* While the button shows, the credits sit the same distance below it as
+     the button sits below the leaderboard (both 32px). */
+  @media (max-width: 1199px) {
+    .crossover-mobile-wrap + .footer { margin-top: 32px; }
+  }
 
   .footer {
     text-align: center; margin-top: 40px;
@@ -4120,7 +4125,7 @@ function sideTitleBoxHtml() {
         <img class="side-crossover-img" src="dgv-crossover-banner.webp" alt="DGV Crossover leaderboards"/>
       </a>
       <div class="side-hole-label side-crossover-label">
-        <a class="side-hole-label-item" href="${CROSSOVER_LEADERBOARDS_URL}" tabindex="-1">DGV Crossover <span class="side-hole-label-white">Leaderboard</span></a>
+        <a class="side-hole-label-item" href="${CROSSOVER_LEADERBOARDS_URL}" tabindex="-1">DGV Crossover Leaderboard</a>
       </div>
     </div>`;
 }
