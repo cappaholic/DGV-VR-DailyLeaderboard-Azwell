@@ -57,7 +57,9 @@
     padding: 22px clamp(12px, 3vw, 30px) 28px;
     backdrop-filter: blur(3px);
   }
-  .pickers { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+  /* the course row, with the layout drop-down (when a course has layouts) under it, on every screen size */
+  .pickers { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .pickers > .course-nav, .pickers > .picker { flex: none; width: 100%; max-width: 520px; }
   .picker { position: relative; flex: 1 1 300px; max-width: 400px; }
   .picker[hidden] { display: none; }
   .picker::after {   /* the drop-down arrow */
@@ -79,7 +81,7 @@
   select option { color: #10303a; background: #e8f4f4; text-shadow: none; }
 
   /* ---- previous / next course buttons (same green button as the drop-down) ---- */
-  .course-nav { display: flex; align-items: stretch; gap: 10px; flex: 1 1 360px; max-width: 520px; }
+  .course-nav { display: flex; align-items: stretch; gap: 10px; }
   .course-nav .picker { flex: 1 1 auto; min-width: 0; max-width: none; }
   .step {
     flex: 0 0 52px; position: relative; padding: 0; cursor: pointer;
@@ -287,9 +289,9 @@ async function load(id, title) {
 function clearBoard() { shown = null; req++; $("board").hidden = true; $("hint").hidden = false; }
 
 function pickCourse(fromHash) {
-  updateStepTitles();
   const c = COURSES[courseSel.value];
   layoutSel.length = 1;
+  updateStepTitles();
   if (!c) { layoutPicker.hidden = true; clearBoard(); setHash(""); return; }
   if (c.layouts) {
     c.layouts.forEach((l, i) => layoutSel.add(new Option(l.name, i)));
@@ -305,6 +307,7 @@ function pickCourse(fromHash) {
 }
 
 function pickLayout() {
+  updateStepTitles();
   const c = COURSES[courseSel.value], l = c && c.layouts ? c.layouts[layoutSel.value] : null;
   if (!l) { clearBoard(); setHash(""); return; }
   setHash(String(l.id));
@@ -326,35 +329,53 @@ function fromHash() {
   }
 }
 
-// ---- previous / next course ----
-// Wraps around both ends. From "Select course", next = first course and previous = last.
-// A course with several layouts opens straight onto a board: the same layout as before if it has one
-// by that name (e.g. Maple Hill Front 9 Red -> Back 9 Red), otherwise the game's default layout.
-function neighbour(dir) {
+// ---- previous / next ----
+// The arrows walk every board in order, layouts included, wrapping around both ends:
+//   next: through a course's layouts top to bottom, then on to the next course
+//         (a course with layouts is entered at its FIRST layout)
+//   back: through a course's layouts bottom to top, then on to the previous course
+//         (a course with layouts is entered at its LAST layout)
+// From "Select course", next = the first board and back = the last one.
+// Returns where an arrow goes: { ci: course index, li: layout index, or -1 for a course with no layouts }.
+function stepTarget(dir) {
   const n = COURSES.length;
+  if (courseSel.value !== "") {
+    const ci = Number(courseSel.value), c = COURSES[ci];
+    if (c.layouts) {
+      if (layoutSel.value === "") {   // course picked but no layout yet: next = its first layout
+        if (dir > 0) return { ci, li: 0 };
+      } else {
+        const li = Number(layoutSel.value) + dir;
+        if (li >= 0 && li < c.layouts.length) return { ci, li };   // still inside this course's layouts
+      }
+    }
+  }
   const cur = courseSel.value === "" ? (dir > 0 ? -1 : n) : Number(courseSel.value);
-  return (cur + dir + n) % n;
+  const ci = (cur + dir + n) % n, c = COURSES[ci];
+  return { ci, li: c.layouts ? (dir > 0 ? 0 : c.layouts.length - 1) : -1 };
+}
+
+function targetName(t) {
+  const c = COURSES[t.ci];
+  return t.li < 0 ? c.name : c.name + " (" + c.layouts[t.li].name + ")";
 }
 
 function stepCourse(dir) {
-  const before = COURSES[courseSel.value];
-  const keepLayout = before && before.layouts && layoutSel.value !== "" ? before.layouts[layoutSel.value].name : null;
-  const i = neighbour(dir);
-  courseSel.value = i;
-  pickCourse(false);
-  const c = COURSES[i];
-  if (c.layouts) {
-    let li = keepLayout ? c.layouts.findIndex(l => l.name === keepLayout) : -1;
-    if (li < 0) li = c.layouts.findIndex(l => l.id === c.id);
-    layoutSel.value = li < 0 ? 0 : li;
+  const t = stepTarget(dir);
+  if (String(t.ci) !== courseSel.value) {   // moving to another course
+    courseSel.value = t.ci;
+    pickCourse(false);
+  }
+  if (t.li >= 0) {
+    layoutSel.value = t.li;
     pickLayout();
   }
 }
 
-// hovering an arrow shows which course it goes to
+// hovering an arrow shows which board it goes to
 function updateStepTitles() {
-  $("prevCourse").title = "Previous: " + COURSES[neighbour(-1)].name;
-  $("nextCourse").title = "Next: " + COURSES[neighbour(1)].name;
+  $("prevCourse").title = "Previous: " + targetName(stepTarget(-1));
+  $("nextCourse").title = "Next: " + targetName(stepTarget(1));
 }
 
 $("prevCourse").addEventListener("click", () => stepCourse(-1));
