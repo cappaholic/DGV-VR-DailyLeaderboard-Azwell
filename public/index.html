@@ -466,19 +466,6 @@
       height: 100%;
       object-fit: cover;
     }
-    /* Caption under the DGV Crossover banner — same font, size, colour and
-       gap as the "HOLE 1 · PAR 3 · 470 FT" captions under the hole photos.
-       The banner + caption sit in a .side-hole-pip, exactly like a hole
-       photo + its caption, so both stacks get identical vertical spacing. */
-    .side-hole-label.side-crossover-label {
-      justify-content: center;
-    }
-    .side-crossover-label a {
-      color: inherit;
-      text-decoration: none;
-      pointer-events: auto; /* side panels ignore the mouse; the caption links too */
-    }
-    .side-crossover-label a:hover { color: var(--white); }
     .side-title-svg {
       /* Legacy selector kept for compatibility; unused by current markup */
       display: none;
@@ -1165,44 +1152,6 @@
   .empty-state { text-align: center; padding: 64px 24px; color: var(--muted); }
   .empty-state .big-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
   .empty-state p { font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: 1px; }
-  /* ── DGV Crossover link (phones/tablets) ──
-     On PC (1200px+) the Crossover banner in the left side panel is the
-     link; below that width the side panels are hidden, so this button
-     at the bottom of the page takes its place. */
-  .crossover-mobile-wrap {
-    display: flex;
-    justify-content: center;
-    margin-top: 32px;
-  }
-  .crossover-mobile-link {
-    display: inline-block;
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
-    color: #debc3e;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-left: 3px solid #debc3e;
-    border-right: 3px solid #debc3e;
-    border-radius: 8px;
-    padding: 12px 22px;
-    text-decoration: none;
-    transition: color 0.15s, box-shadow 0.15s;
-  }
-  .crossover-mobile-link:hover,
-  .crossover-mobile-link:focus-visible {
-    color: var(--white);
-    box-shadow: 0 0 14px rgba(222,188,62,0.45);
-    outline: none;
-  }
-  @media (min-width: 1200px) {
-    .crossover-mobile-wrap { display: none; }
-  }
-  /* While the button shows, the credits sit the same distance below it as
-     the button sits below the leaderboard (both 32px). */
-  @media (max-width: 1199px) {
-    .crossover-mobile-wrap + .footer { margin-top: 32px; }
-  }
-
   .footer {
     text-align: center; margin-top: 40px;
     font-family: 'DM Mono', monospace; font-size: 10px;
@@ -1457,11 +1406,6 @@
   <div class="empty-state" id="emptyState">
     <div class="big-icon">🥏</div>
     <p id="emptyStateMsg">Loading today's leaderboard…</p>
-  </div>
-
-  <!-- ── DGV Crossover link (phones/tablets; PC uses the side-panel banner) ── -->
-  <div class="crossover-mobile-wrap">
-    <a class="crossover-mobile-link" id="crossoverMobileLink" href="crossover.html">DGV Crossover Leaderboard</a>
   </div>
 
   <div class="footer">
@@ -4115,26 +4059,11 @@ function sideImgFallback(img) {
 // (a page of this same site: crossover.html and the banner, both next to this file)
 const CROSSOVER_LEADERBOARDS_URL = 'crossover.html';
 function sideTitleBoxHtml() {
-  // Wrapped in .side-hole-pip with a .side-hole-label caption, the same
-  // structure as a hole photo, so the banner box, the caption under it and
-  // the spacing between them all match the hole photos below.
   return `
-    <div class="side-hole-pip side-crossover-pip">
-      <a class="side-title-box side-crossover-link" href="${CROSSOVER_LEADERBOARDS_URL}"
-         title="DGV Crossover: Challenge the Valley leaderboards">
-        <img class="side-crossover-img" src="dgv-crossover-banner.webp" alt="DGV Crossover leaderboards"/>
-      </a>
-      <div class="side-hole-label side-crossover-label">
-        <a class="side-hole-label-item" href="${CROSSOVER_LEADERBOARDS_URL}" tabindex="-1">DGV Crossover Leaderboard</a>
-      </div>
-    </div>`;
-}
-
-// The phone/tablet link at the bottom of the page uses the same address,
-// so changing CROSSOVER_LEADERBOARDS_URL above updates both links.
-{
-  const mobileLink = document.getElementById('crossoverMobileLink');
-  if (mobileLink) mobileLink.href = CROSSOVER_LEADERBOARDS_URL;
+    <a class="side-title-box side-crossover-link" href="${CROSSOVER_LEADERBOARDS_URL}"
+       title="DGV Crossover: Challenge the Valley leaderboards">
+      <img class="side-crossover-img" src="dgv-crossover-banner.webp" alt="DGV Crossover leaderboards"/>
+    </a>`;
 }
 
 function startSidePanels(layout) {
@@ -4177,10 +4106,6 @@ function matchTitleBoxSize() {
     const rect = firstPhoto.getBoundingClientRect();
     if (rect.width > 0)  titleBox.style.width  = rect.width  + 'px';
     if (rect.height > 0) titleBox.style.height = rect.height + 'px';
-    // Caption under the banner spans exactly the banner's width, the same
-    // way each hole caption spans its own photo's width.
-    const pip = titleBox.closest('.side-crossover-pip');
-    if (pip && rect.width > 0) pip.style.width = rect.width + 'px';
   };
 
   if (firstPhoto.complete) {
