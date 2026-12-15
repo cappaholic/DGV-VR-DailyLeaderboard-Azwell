@@ -59,7 +59,18 @@
   }
   /* the course row, with the layout drop-down (when a course has layouts) under it, on every screen size */
   .pickers { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .pickers > .course-nav, .pickers > .picker { flex: none; width: 100%; max-width: 520px; }
+  .pickers {
+    --step-w: 52px;     /* width of each arrow button */
+    --step-gap: 10px;   /* space between an arrow and the course drop-down */
+    --row-max: 520px;   /* widest the course row gets */
+  }
+  .pickers > .course-nav { flex: none; width: 100%; max-width: var(--row-max); }
+  /* the layout drop-down lines up exactly under the course drop-down (the row minus both arrows and gaps) */
+  .pickers > .picker {
+    flex: none;
+    width: calc(100% - 2 * (var(--step-w) + var(--step-gap)));
+    max-width: calc(var(--row-max) - 2 * (var(--step-w) + var(--step-gap)));
+  }
   .picker { position: relative; flex: 1 1 300px; max-width: 400px; }
   .picker[hidden] { display: none; }
   .picker::after {   /* the drop-down arrow */
@@ -81,10 +92,10 @@
   select option { color: #10303a; background: #e8f4f4; text-shadow: none; }
 
   /* ---- previous / next course buttons (same green button as the drop-down) ---- */
-  .course-nav { display: flex; align-items: stretch; gap: 10px; }
+  .course-nav { display: flex; align-items: stretch; gap: var(--step-gap); }
   .course-nav .picker { flex: 1 1 auto; min-width: 0; max-width: none; }
   .step {
-    flex: 0 0 52px; position: relative; padding: 0; cursor: pointer;
+    flex: 0 0 var(--step-w); position: relative; padding: 0; cursor: pointer;
     border-radius: 14px; border: 3px solid var(--green-lo);
     background: linear-gradient(180deg, var(--green-hi) 0%, var(--green) 55%, var(--green-lo) 100%);
     box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 4px 0 rgba(20, 60, 35, 0.6);
@@ -131,8 +142,7 @@
     td, th { font-size: 15px; padding: 7px 4px; }
     col.pos { width: 3em; } col.score { width: 3.8em; } col.par { width: 4.2em; }
     select { font-size: 18px; }
-    .course-nav { gap: 7px; }
-    .step { flex-basis: 42px; }
+    .pickers { --step-w: 42px; --step-gap: 7px; }
     a.back { text-decoration: none; }   /* the underline runs into the outlined text at this size */
   }
 </style>
