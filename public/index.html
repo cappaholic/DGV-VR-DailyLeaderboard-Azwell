@@ -2292,6 +2292,7 @@ const COURSE_DATA = {
 //  pool (only for that browser tab, only for today's layout).
 // ═══════════════════════════════════════════════════════════════════
 const NEW_COURSES_START_DATE = '2026-10-23'; // first Daily Challenge with the new courses (Thu Oct 22 8 PM ET, after the hotfix)
+const REORDERED_LIST_START_DATE = '2026-12-23'; // first Daily Challenge seen using the December update's course order
 
 const COURSE_POOLS = [
   {
@@ -2312,6 +2313,19 @@ const COURSE_POOLS = [
       'Sunshine Glade', 'Blueberry Thicket', 'Oak Hill', 'Lakeside',
       'Windswept Fields', 'Grizzly Gulch', 'Kaho Park', 'Owlwood',
       'Harrowing Woods', 'The Crows Nest', 'Coyote Canyon', 'Kaho Backwoods',
+    ],
+  },
+  {
+    id: 'v3',
+    start: REORDERED_LIST_START_DATE,
+    // December 2026 game update: the list now appears to be the original 8
+    // followed by the 4 newer courses. Seen in a real layout so far:
+    // 1 Sunshine Glade, 3 Oak Hill, 9 Kaho Park. The rest is a best guess
+    // until more days are added to OBSERVED_LAYOUTS.
+    courses: [
+      'Sunshine Glade', 'Blueberry Thicket', 'Oak Hill', 'Lakeside',
+      'Windswept Fields', 'Harrowing Woods', 'The Crows Nest', 'Grizzly Gulch',
+      'Kaho Park', 'Owlwood', 'Coyote Canyon', 'Kaho Backwoods',
     ],
   },
 ];
@@ -2342,6 +2356,9 @@ const OBSERVED_LAYOUTS = [
   { date: '2026-10-29', seed: 7332,
     courses: ['Blueberry Thicket', 'Oak Hill', 'The Crows Nest'],
     holes:   [[8,4,6], [4,9,1], [2,4,5]] },
+  { date: '2026-12-23', seed: 1821,
+    courses: ['Sunshine Glade', 'Oak Hill', 'Kaho Park'],
+    holes:   [[5,1,2], [4,1,8], [1,8,7]] },
 ];
 
 const POOL_OVERRIDE = (() => {
