@@ -2320,8 +2320,9 @@ const COURSE_POOLS = [
     start: REORDERED_LIST_START_DATE,
     // December 2026 game update: the list now appears to be the original 8
     // followed by the 4 newer courses. Seen in a real layout so far:
-    // 1 Sunshine Glade, 3 Oak Hill, 9 Kaho Park. The rest is a best guess
-    // until more days are added to OBSERVED_LAYOUTS.
+    // 1 Sunshine Glade, 2 Blueberry Thicket, 3 Oak Hill, 4 Lakeside,
+    // 9 Kaho Park. The rest (5-8, 10-12) is a best guess until more days
+    // are added to OBSERVED_LAYOUTS.
     courses: [
       'Sunshine Glade', 'Blueberry Thicket', 'Oak Hill', 'Lakeside',
       'Windswept Fields', 'Harrowing Woods', 'The Crows Nest', 'Grizzly Gulch',
@@ -2359,6 +2360,9 @@ const OBSERVED_LAYOUTS = [
   { date: '2026-12-23', seed: 1821,
     courses: ['Sunshine Glade', 'Oak Hill', 'Kaho Park'],
     holes:   [[5,1,2], [4,1,8], [1,8,7]] },
+  { date: '2026-12-24', seed: 8181,
+    courses: ['Kaho Park', 'Lakeside', 'Blueberry Thicket'],
+    holes:   [[7,6,4], [8,7,6], [3,8,5]] },
 ];
 
 const POOL_OVERRIDE = (() => {
